@@ -2,16 +2,15 @@
 Group members: Bibash Gc, Sandesh Bhandari, Biraj Thapa.
 
 About project-
-
-[Daily Expense Manager ]
+[DAILY EXPENSE MANAGER ]
 
 A Personal Income, Expense and Budget Management System
 
-Project Overview
+Project Overview:
 
 Daily Expense Manager is a web-based application developed as a Class 12 Computer Science Software Designing Project. It helps users record daily income and expenses, monitor their spending habits, manage monthly budgets and track savings.
 
-Objectives
+Objectives: 
 
 - To maintain digital records of income and expenses.
 - To calculate total income, expenses and remaining balance automatically.
@@ -19,7 +18,7 @@ Objectives
 - To support monthly budget planning.
 - To encourage saving habits and financial awareness.
 
-Main Features
+Main Features:
 
 - Income recording
 - Expense tracking
@@ -30,23 +29,23 @@ Main Features
 - Financial reports and charts
 - Savings goal tracking
 
-Technologies Used
+Technologies Used:
 
 - HTML
 - CSS
 - JavaScript
 - Browser Local Storage
 
-Currency
+Currency-
 
 Nepalese Rupees (NPR)
 
-Project Status
+Project Status-
 
 Development in Progress.
 
-Developer
+Developer:
 
-Sandesh Bhandari, Biraj Thapa and Bibash GC
+Sandesh Bhandari, Biraj Thapa and Bibash GC.
 
 Making Every Rupee Count.
