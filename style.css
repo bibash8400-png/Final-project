@@ -255,3 +255,7 @@ html {
     background: #7865FF;
     color: white;
 }
+body {
+    background: #080B16 !important;
+    color: white !important;
+}
