@@ -7,7 +7,8 @@ import {
     createUserWithEmailAndPassword,
     signInWithEmailAndPassword,
     signOut,
-    onAuthStateChanged
+    onAuthStateChanged,
+    updateProfile
 } from
 "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 
@@ -53,7 +54,12 @@ const showRegister = document.getElementById("showRegister");
 const showLogin = document.getElementById("showLogin");
 
 const authMessage = document.getElementById("authMessage");
-const userEmail = document.getElementById("userEmail");
+
+const usernameDisplay = document.getElementById("usernameDisplay");
+const usernameForm = document.getElementById("usernameForm");
+const newUsername = document.getElementById("newUsername");
+const registerUsername = document.getElementById("registerUsername");
+
 const logoutButton = document.getElementById("logoutButton");
 
 
@@ -97,8 +103,14 @@ let incomes = [];
 let expenses = [];
 let currentUser = null;
 
+
+// ==========================================
+// DATE AND CURRENCY FUNCTIONS
+// ==========================================
+
 function getToday() {
     const date = new Date();
+
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, "0");
     const day = String(date.getDate()).padStart(2, "0");
@@ -111,9 +123,11 @@ const today = getToday();
 incomeDate.value = today;
 expenseDate.value = today;
 
+
 function formatCurrency(amount) {
     return "Rs. " + Number(amount).toFixed(2);
 }
+
 
 function showMessage(message) {
     authMessage.textContent = message;
@@ -138,29 +152,46 @@ showLogin.addEventListener("click", function() {
 
 
 // ==========================================
-// CREATE ACCOUNT
+// CREATE ACCOUNT WITH USERNAME
 // ==========================================
 
 registerForm.addEventListener("submit", async function(event) {
     event.preventDefault();
 
+    const username = registerUsername.value.trim();
+
     const email = document.getElementById("registerEmail").value.trim();
+
     const password = document.getElementById("registerPassword").value;
+
     const confirmPassword = document.getElementById("confirmPassword").value;
+
+
+    if (username.length < 3 || username.length > 20) {
+        showMessage("Username must be 3 to 20 characters.");
+        return;
+    }
 
     if (password !== confirmPassword) {
         showMessage("Passwords do not match.");
         return;
     }
 
+
     try {
         showMessage("Creating your account...");
 
-        await createUserWithEmailAndPassword(
+        const userCredential = await createUserWithEmailAndPassword(
             auth,
             email,
             password
         );
+
+        await updateProfile(userCredential.user, {
+            displayName: username
+        });
+
+        usernameDisplay.textContent = "Welcome, " + username + "!";
 
         showMessage("Account created successfully!");
 
@@ -178,6 +209,7 @@ loginForm.addEventListener("submit", async function(event) {
     event.preventDefault();
 
     const email = document.getElementById("loginEmail").value.trim();
+
     const password = document.getElementById("loginPassword").value;
 
     try {
@@ -206,6 +238,41 @@ logoutButton.addEventListener("click", async function() {
         await signOut(auth);
     } catch (error) {
         alert("Logout failed: " + error.message);
+    }
+});
+
+
+// ==========================================
+// UPDATE USERNAME
+// ==========================================
+
+usernameForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    if (!currentUser) return;
+
+    const username = newUsername.value.trim();
+
+    if (username.length < 3 || username.length > 20) {
+        alert("Username must be 3 to 20 characters.");
+        return;
+    }
+
+    try {
+        await updateProfile(currentUser, {
+            displayName: username
+        });
+
+        usernameDisplay.textContent = "Welcome, " + username + "!";
+
+        newUsername.value = "";
+
+        alert("Username updated successfully!");
+
+    } catch (error) {
+        console.error(error);
+
+        alert("Unable to update username. Please try again.");
     }
 });
 
@@ -244,6 +311,7 @@ async function loadUserData() {
 
     } catch (error) {
         console.error("Data loading error:", error);
+
         alert("Unable to load your records. Please try again.");
     }
 }
@@ -258,18 +326,23 @@ onAuthStateChanged(auth, async function(user) {
     currentUser = user;
 
     if (user) {
+
         authContainer.hidden = true;
         appContent.hidden = false;
 
-        userEmail.textContent = user.email;
+        usernameDisplay.textContent = user.displayName
+            ? "Welcome, " + user.displayName + "!"
+            : "Welcome! Please set your username.";
 
         await loadUserData();
 
     } else {
+
         authContainer.hidden = false;
         appContent.hidden = true;
 
-        userEmail.textContent = "";
+        usernameDisplay.textContent = "";
+        newUsername.value = "";
 
         incomes = [];
         expenses = [];
@@ -300,7 +373,9 @@ function updateDashboard() {
     const balance = totalIncome - totalExpenses;
 
     incomeDisplay.textContent = formatCurrency(totalIncome);
+
     expenseDisplay.textContent = formatCurrency(totalExpenses);
+
     balanceDisplay.textContent = formatCurrency(balance);
 }
 
@@ -356,7 +431,9 @@ incomeForm.addEventListener("submit", async function(event) {
     if (!currentUser) return;
 
     const source = incomeSource.value.trim();
+
     const amount = Number(incomeAmount.value);
+
     const date = incomeDate.value;
 
     if (!source || !Number.isFinite(amount) || amount <= 0 || !date) {
@@ -376,6 +453,7 @@ incomeForm.addEventListener("submit", async function(event) {
         );
 
         incomeForm.reset();
+
         incomeDate.value = today;
 
         await loadUserData();
@@ -384,6 +462,7 @@ incomeForm.addEventListener("submit", async function(event) {
 
     } catch (error) {
         console.error(error);
+
         alert("Unable to save income. Please try again.");
     }
 });
@@ -440,8 +519,11 @@ expenseForm.addEventListener("submit", async function(event) {
     if (!currentUser) return;
 
     const title = expenseTitle.value.trim();
+
     const amount = Number(expenseAmount.value);
+
     const category = expenseCategory.value;
+
     const date = expenseDate.value;
 
     if (
@@ -468,6 +550,7 @@ expenseForm.addEventListener("submit", async function(event) {
         );
 
         expenseForm.reset();
+
         expenseDate.value = today;
 
         await loadUserData();
@@ -476,6 +559,7 @@ expenseForm.addEventListener("submit", async function(event) {
 
     } catch (error) {
         console.error(error);
+
         alert("Unable to save expense. Please try again.");
     }
 });
@@ -486,7 +570,9 @@ expenseForm.addEventListener("submit", async function(event) {
 // ==========================================
 
 updateDashboard();
+
 displayIncome();
+
 displayExpenses();
 
 console.log("Firebase Daily Expense Manager is ready!");
