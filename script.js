@@ -1,6 +1,65 @@
 
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 
-// ================= INCOME ELEMENTS =================
+import {
+    getAuth,
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    signOut,
+    onAuthStateChanged
+} from
+"https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+
+import {
+    getFirestore,
+    collection,
+    addDoc,
+    getDocs
+} from
+"https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+
+// ==========================================
+// FIREBASE CONFIGURATION
+// ==========================================
+
+const firebaseConfig = {
+    apiKey: "AIzaSyAK4Jrw8kXh7dkbJuMfV6NTZAVT4NxhlE0",
+    authDomain: "final-project-c2308.firebaseapp.com",
+    projectId: "final-project-c2308",
+    storageBucket: "final-project-c2308.firebasestorage.app",
+    messagingSenderId: "30252462556",
+    appId: "1:30252462556:web:ed6819eadf517842885f19",
+    measurementId: "G-TMXGW0XZJX"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+
+// ==========================================
+// AUTHENTICATION ELEMENTS
+// ==========================================
+
+const authContainer = document.getElementById("authContainer");
+const appContent = document.getElementById("appContent");
+
+const loginForm = document.getElementById("loginForm");
+const registerForm = document.getElementById("registerForm");
+
+const showRegister = document.getElementById("showRegister");
+const showLogin = document.getElementById("showLogin");
+
+const authMessage = document.getElementById("authMessage");
+const userEmail = document.getElementById("userEmail");
+const logoutButton = document.getElementById("logoutButton");
+
+
+// ==========================================
+// INCOME ELEMENTS
+// ==========================================
 
 const incomeForm = document.getElementById("incomeForm");
 const incomeSource = document.getElementById("incomeSource");
@@ -8,7 +67,10 @@ const incomeAmount = document.getElementById("incomeAmount");
 const incomeDate = document.getElementById("incomeDate");
 const incomeList = document.getElementById("incomeList");
 
-// ================= EXPENSE ELEMENTS =================
+
+// ==========================================
+// EXPENSE ELEMENTS
+// ==========================================
 
 const expenseForm = document.getElementById("expenseForm");
 const expenseTitle = document.getElementById("expenseTitle");
@@ -17,43 +79,221 @@ const expenseCategory = document.getElementById("expenseCategory");
 const expenseDate = document.getElementById("expenseDate");
 const expenseList = document.getElementById("expenseList");
 
-// ================= DASHBOARD ELEMENTS =================
+
+// ==========================================
+// DASHBOARD ELEMENTS
+// ==========================================
 
 const incomeDisplay = document.getElementById("income");
 const expenseDisplay = document.getElementById("expenses");
 const balanceDisplay = document.getElementById("balance");
 
-// ================= LOAD SAVED RECORDS =================
 
-let incomes = JSON.parse(
-    localStorage.getItem("incomeRecords") || "[]"
-);
+// ==========================================
+// APPLICATION DATA
+// ==========================================
 
-let expenses = JSON.parse(
-    localStorage.getItem("expenseRecords") || "[]"
-);
+let incomes = [];
+let expenses = [];
+let currentUser = null;
 
-// Set today's date automatically
-const today = new Date().toISOString().split("T")[0];
+function getToday() {
+    const date = new Date();
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+}
+
+const today = getToday();
 
 incomeDate.value = today;
 expenseDate.value = today;
 
-// Format currency in Nepalese Rupees
 function formatCurrency(amount) {
-    return "Rs. " + amount.toFixed(2);
+    return "Rs. " + Number(amount).toFixed(2);
 }
 
-// ================= UPDATE DASHBOARD =================
+function showMessage(message) {
+    authMessage.textContent = message;
+}
+
+
+// ==========================================
+// SWITCH LOGIN AND REGISTER
+// ==========================================
+
+showRegister.addEventListener("click", function() {
+    loginForm.hidden = true;
+    registerForm.hidden = false;
+    showMessage("");
+});
+
+showLogin.addEventListener("click", function() {
+    registerForm.hidden = true;
+    loginForm.hidden = false;
+    showMessage("");
+});
+
+
+// ==========================================
+// CREATE ACCOUNT
+// ==========================================
+
+registerForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const email = document.getElementById("registerEmail").value.trim();
+    const password = document.getElementById("registerPassword").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+
+    if (password !== confirmPassword) {
+        showMessage("Passwords do not match.");
+        return;
+    }
+
+    try {
+        showMessage("Creating your account...");
+
+        await createUserWithEmailAndPassword(
+            auth,
+            email,
+            password
+        );
+
+        showMessage("Account created successfully!");
+
+    } catch (error) {
+        showMessage(error.message);
+    }
+});
+
+
+// ==========================================
+// LOGIN
+// ==========================================
+
+loginForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value;
+
+    try {
+        showMessage("Logging in...");
+
+        await signInWithEmailAndPassword(
+            auth,
+            email,
+            password
+        );
+
+        showMessage("");
+
+    } catch (error) {
+        showMessage(error.message);
+    }
+});
+
+
+// ==========================================
+// LOGOUT
+// ==========================================
+
+logoutButton.addEventListener("click", async function() {
+    try {
+        await signOut(auth);
+    } catch (error) {
+        alert("Logout failed: " + error.message);
+    }
+});
+
+
+// ==========================================
+// LOAD USER DATA FROM FIRESTORE
+// ==========================================
+
+async function loadUserData() {
+    if (!currentUser) return;
+
+    const uid = currentUser.uid;
+
+    try {
+        const incomeSnapshot = await getDocs(
+            collection(db, "users", uid, "incomes")
+        );
+
+        const expenseSnapshot = await getDocs(
+            collection(db, "users", uid, "expenses")
+        );
+
+        incomes = incomeSnapshot.docs.map(doc => ({
+            id: doc.id,
+            ...doc.data()
+        }));
+
+        expenses = expenseSnapshot.docs.map(doc => ({
+            id: doc.id,
+            ...doc.data()
+        }));
+
+        updateDashboard();
+        displayIncome();
+        displayExpenses();
+
+    } catch (error) {
+        console.error("Data loading error:", error);
+        alert("Unable to load your records. Please try again.");
+    }
+}
+
+
+// ==========================================
+// AUTHENTICATION STATE
+// ==========================================
+
+onAuthStateChanged(auth, async function(user) {
+
+    currentUser = user;
+
+    if (user) {
+        authContainer.hidden = true;
+        appContent.hidden = false;
+
+        userEmail.textContent = user.email;
+
+        await loadUserData();
+
+    } else {
+        authContainer.hidden = false;
+        appContent.hidden = true;
+
+        userEmail.textContent = "";
+
+        incomes = [];
+        expenses = [];
+
+        updateDashboard();
+        displayIncome();
+        displayExpenses();
+    }
+});
+
+
+// ==========================================
+// UPDATE DASHBOARD
+// ==========================================
 
 function updateDashboard() {
+
     const totalIncome = incomes.reduce(
-        (total, item) => total + item.amount,
+        (total, item) => total + Number(item.amount),
         0
     );
 
     const totalExpenses = expenses.reduce(
-        (total, item) => total + item.amount,
+        (total, item) => total + Number(item.amount),
         0
     );
 
@@ -64,9 +304,13 @@ function updateDashboard() {
     balanceDisplay.textContent = formatCurrency(balance);
 }
 
-// ================= DISPLAY INCOME =================
+
+// ==========================================
+// DISPLAY INCOME
+// ==========================================
 
 function displayIncome() {
+
     incomeList.innerHTML = "";
 
     if (incomes.length === 0) {
@@ -75,6 +319,7 @@ function displayIncome() {
     }
 
     incomes.slice().reverse().forEach(function(item) {
+
         const record = document.createElement("div");
         record.className = "income-item";
 
@@ -99,10 +344,16 @@ function displayIncome() {
     });
 }
 
-// ================= SAVE INCOME =================
 
-incomeForm.addEventListener("submit", function(event) {
+// ==========================================
+// ADD INCOME TO FIRESTORE
+// ==========================================
+
+incomeForm.addEventListener("submit", async function(event) {
+
     event.preventDefault();
+
+    if (!currentUser) return;
 
     const source = incomeSource.value.trim();
     const amount = Number(incomeAmount.value);
@@ -113,32 +364,37 @@ incomeForm.addEventListener("submit", function(event) {
         return;
     }
 
-    const newIncome = {
-        id: Date.now(),
-        source: source,
-        amount: amount,
-        date: date
-    };
+    try {
 
-    incomes.push(newIncome);
+        await addDoc(
+            collection(db, "users", currentUser.uid, "incomes"),
+            {
+                source: source,
+                amount: amount,
+                date: date
+            }
+        );
 
-    localStorage.setItem(
-        "incomeRecords",
-        JSON.stringify(incomes)
-    );
+        incomeForm.reset();
+        incomeDate.value = today;
 
-    incomeForm.reset();
-    incomeDate.value = today;
+        await loadUserData();
 
-    updateDashboard();
-    displayIncome();
+        alert("Income added successfully!");
 
-    alert("Income added successfully!");
+    } catch (error) {
+        console.error(error);
+        alert("Unable to save income. Please try again.");
+    }
 });
 
-// ================= DISPLAY EXPENSES =================
+
+// ==========================================
+// DISPLAY EXPENSES
+// ==========================================
 
 function displayExpenses() {
+
     expenseList.innerHTML = "";
 
     if (expenses.length === 0) {
@@ -147,6 +403,7 @@ function displayExpenses() {
     }
 
     expenses.slice().reverse().forEach(function(item) {
+
         const record = document.createElement("div");
         record.className = "income-item";
 
@@ -171,10 +428,16 @@ function displayExpenses() {
     });
 }
 
-// ================= SAVE EXPENSE =================
 
-expenseForm.addEventListener("submit", function(event) {
+// ==========================================
+// ADD EXPENSE TO FIRESTORE
+// ==========================================
+
+expenseForm.addEventListener("submit", async function(event) {
+
     event.preventDefault();
+
+    if (!currentUser) return;
 
     const title = expenseTitle.value.trim();
     const amount = Number(expenseAmount.value);
@@ -192,34 +455,38 @@ expenseForm.addEventListener("submit", function(event) {
         return;
     }
 
-    const newExpense = {
-        id: Date.now(),
-        title: title,
-        amount: amount,
-        category: category,
-        date: date
-    };
+    try {
 
-    expenses.push(newExpense);
+        await addDoc(
+            collection(db, "users", currentUser.uid, "expenses"),
+            {
+                title: title,
+                amount: amount,
+                category: category,
+                date: date
+            }
+        );
 
-    localStorage.setItem(
-        "expenseRecords",
-        JSON.stringify(expenses)
-    );
+        expenseForm.reset();
+        expenseDate.value = today;
 
-    expenseForm.reset();
-    expenseDate.value = today;
+        await loadUserData();
 
-    updateDashboard();
-    displayExpenses();
+        alert("Expense added successfully!");
 
-    alert("Expense added successfully!");
+    } catch (error) {
+        console.error(error);
+        alert("Unable to save expense. Please try again.");
+    }
 });
 
-// ================= INITIAL DISPLAY =================
+
+// ==========================================
+// INITIAL DISPLAY
+// ==========================================
 
 updateDashboard();
 displayIncome();
 displayExpenses();
 
-console.log("Day 3: Expense Management System is ready!");
+console.log("Firebase Daily Expense Manager is ready!");
