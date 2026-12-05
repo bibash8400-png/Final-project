@@ -339,3 +339,43 @@ footer p {
         transition: none !important;
     }
 }
+
+
+#expenseList .income-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 22px;
+    margin-bottom: 16px;
+}
+
+#expenseList .income-item > div {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+#expenseList .income-item > div strong {
+    display: block;
+    line-height: 1.5;
+}
+
+#expenseList .income-item small {
+    display: block;
+    line-height: 1.5;
+    opacity: 0.75;
+}
+
+#expenseList .income-item > strong {
+    white-space: nowrap;
+    line-height: 1.5;
+}
+
+@media (max-width: 480px) {
+    #expenseList .income-item {
+        padding: 18px;
+        gap: 10px;
+    }
+}
