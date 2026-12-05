@@ -1,5 +1,7 @@
 
 
+/* ROOT COLORS */
+
 :root {
     --bg: #080B16;
     --card: #151C30;
@@ -10,6 +12,8 @@
     --green: #35D6A0;
     --red: #FF637C;
 }
+
+/* GLOBAL RESET */
 
 * {
     margin: 0;
@@ -24,10 +28,12 @@ html {
 body {
     font-family: -apple-system, BlinkMacSystemFont,
         "Segoe UI", sans-serif;
+
     background:
         radial-gradient(ellipse at top left, #242052 0%, transparent 40%),
         radial-gradient(ellipse at bottom right, #122B50 0%, transparent 40%),
         var(--bg);
+
     color: var(--white);
     min-height: 100vh;
     padding: 20px;
@@ -45,10 +51,12 @@ header h1 {
     font-size: 32px;
     font-weight: 750;
     letter-spacing: -1px;
+
     background: linear-gradient(90deg, #B6A6FF, #69B5FF);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
+
     margin-bottom: 10px;
 }
 
@@ -74,10 +82,12 @@ section:not(.dashboard) {
         rgba(31, 40, 68, 0.88),
         rgba(15, 21, 39, 0.94)
     );
+
     border: 1px solid rgba(255, 255, 255, 0.09);
     border-radius: 26px;
     padding: 25px;
     margin-bottom: 24px;
+
     box-shadow:
         0 15px 40px rgba(0, 0, 0, 0.28),
         inset 0 1px 2px rgba(255, 255, 255, 0.08);
@@ -113,16 +123,21 @@ h3 {
 .dashboard .card {
     padding: 25px 20px;
     border-radius: 25px;
+
     background: linear-gradient(
         145deg,
         rgba(42, 49, 84, 0.95),
         rgba(19, 27, 49, 0.98)
     );
+
     border: 1px solid rgba(255, 255, 255, 0.12);
+
     box-shadow:
         0 12px 30px rgba(0, 0, 0, 0.25),
         inset 0 2px 3px rgba(255, 255, 255, 0.09);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+    transition: transform 0.3s ease,
+                box-shadow 0.3s ease;
 }
 
 .dashboard .card:hover {
@@ -153,7 +168,7 @@ h3 {
     color: #8D9EFF;
 }
 
-/* FORM */
+/* FORMS */
 
 form {
     display: flex;
@@ -167,15 +182,22 @@ label {
     margin-bottom: 7px;
 }
 
+/* TEXT, NUMBER AND DATE INPUTS */
+
 input {
     width: 100%;
     padding: 16px;
     margin-bottom: 18px;
+
     border-radius: 17px;
     border: 1px solid rgba(255, 255, 255, 0.12);
+
     background: rgba(255, 255, 255, 0.055);
     color: white;
+
     font-size: 15px;
+    font-family: inherit;
+
     outline: none;
     transition: 0.25s ease;
 }
@@ -193,49 +215,102 @@ input[type="date"] {
     color-scheme: dark;
 }
 
+/* CATEGORY DROPDOWN */
+
+select {
+    display: block;
+    width: 100%;
+    min-height: 72px;
+    padding: 18px 22px;
+    margin-bottom: 18px;
+
+    box-sizing: border-box;
+
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 20px;
+
+    background-color: #252D45;
+    color: var(--white);
+
+    font-family: inherit;
+    font-size: 17px;
+
+    color-scheme: dark;
+    cursor: pointer;
+    outline: none;
+
+    transition: 0.25s ease;
+}
+
+select:focus {
+    border-color: var(--purple);
+
+    box-shadow:
+        0 0 0 4px rgba(128, 103, 255, 0.15);
+}
+
+select option {
+    background-color: #151C30;
+    color: var(--white);
+}
+
 /* GLOSSY IPHONE BUTTON */
 
 button {
     position: relative;
     overflow: hidden;
+
     width: fit-content;
     min-width: 160px;
+
     padding: 15px 28px;
     margin-top: 5px;
+
     border: 1px solid rgba(255, 255, 255, 0.3);
     border-radius: 50px;
+
     background: linear-gradient(
         135deg,
         #A18BFF 0%,
         #7865FF 45%,
         #398BFF 100%
     );
+
     color: white;
     font-size: 15px;
     font-weight: 700;
     letter-spacing: 0.2px;
+
     cursor: pointer;
+
     box-shadow:
         0 8px 22px rgba(91, 93, 255, 0.35),
         inset 0 2px 3px rgba(255, 255, 255, 0.45),
         inset 0 -3px 5px rgba(20, 30, 100, 0.2);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+    transition: transform 0.2s ease,
+                box-shadow 0.2s ease;
 }
 
-/* Glossy highlight */
+/* BUTTON GLOSSY HIGHLIGHT */
 
 button::before {
     content: "";
     position: absolute;
+
     top: 2px;
     left: 12%;
+
     width: 76%;
     height: 40%;
+
     border-radius: 50px;
+
     background: linear-gradient(
         rgba(255, 255, 255, 0.3),
         transparent
     );
+
     pointer-events: none;
 }
 
@@ -259,13 +334,65 @@ button:active {
     justify-content: space-between;
     align-items: center;
     gap: 12px;
+
     padding: 17px;
     margin-bottom: 12px;
+
     border-radius: 18px;
+
     background: rgba(255, 255, 255, 0.055);
     border: 1px solid rgba(255, 255, 255, 0.08);
+
     color: var(--white);
 }
+
+/* EXPENSE HISTORY */
+
+#expenseList {
+    margin-top: 10px;
+}
+
+#expenseList .income-item {
+    display: flex;
+    flex-direction: row;
+
+    justify-content: space-between;
+    align-items: center;
+
+    gap: 16px;
+    padding: 22px;
+    margin-bottom: 16px;
+}
+
+#expenseList .income-item > div {
+    display: flex;
+    flex-direction: column;
+
+    align-items: flex-start;
+    text-align: left;
+
+    gap: 8px;
+    min-width: 0;
+}
+
+#expenseList .income-item > div strong {
+    display: block;
+    line-height: 1.5;
+}
+
+#expenseList .income-item small {
+    display: block;
+    line-height: 1.5;
+    opacity: 0.75;
+}
+
+#expenseList .income-item > strong {
+    white-space: nowrap;
+    text-align: right;
+    line-height: 1.5;
+}
+
+/* EMPTY MESSAGE */
 
 .empty {
     color: var(--muted);
@@ -278,6 +405,7 @@ button:active {
 footer {
     max-width: 1050px;
     margin: 35px auto 10px;
+
     text-align: center;
     font-size: 13px;
 }
@@ -286,9 +414,10 @@ footer p {
     margin-bottom: 5px;
 }
 
-/* MOBILE RESPONSIVE */
+/* MOBILE RESPONSIVE DESIGN */
 
 @media (max-width: 650px) {
+
     body {
         padding: 14px;
     }
@@ -327,111 +456,56 @@ footer p {
         flex-direction: column;
         align-items: flex-start;
     }
+
+    /* Keep expense cards horizontal on mobile */
+
+    #expenseList .income-item {
+        flex-direction: row;
+        align-items: center;
+        gap: 10px;
+        padding: 18px;
+    }
+
+    #expenseList .income-item > strong {
+        font-size: 14px;
+    }
+
+    #expenseList .income-item > div strong {
+        overflow-wrap: anywhere;
+    }
+
+    select {
+        min-height: 65px;
+        font-size: 16px;
+    }
+}
+
+/* SMALL PHONE SCREENS */
+
+@media (max-width: 380px) {
+
+    #expenseList .income-item {
+        padding: 14px;
+        gap: 8px;
+    }
+
+    #expenseList .income-item > strong {
+        font-size: 13px;
+    }
+
+    #expenseList .income-item small {
+        font-size: 12px;
+    }
 }
 
 /* REDUCED MOTION ACCESSIBILITY */
 
 @media (prefers-reduced-motion: reduce) {
+
     *,
     *::before,
     *::after {
         scroll-behavior: auto !important;
         transition: none !important;
     }
-}
-
-
-#expenseList .income-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    padding: 22px;
-    margin-bottom: 16px;
-}
-
-#expenseList .income-item > div {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    min-width: 0;
-}
-
-#expenseList .income-item > div strong {
-    display: block;
-    line-height: 1.5;
-}
-
-#expenseList .income-item small {
-    display: block;
-    line-height: 1.5;
-    opacity: 0.75;
-}
-
-#expenseList .income-item > strong {
-    white-space: nowrap;
-    line-height: 1.5;
-}
-
-@media (max-width: 480px) {
-    #expenseList .income-item {
-        padding: 18px;
-        gap: 10px;
-    }
-}
-
-
-#expenseList .income-item {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-}
-
-#expenseList .income-item > div {
-    align-items: flex-start;
-    text-align: left;
-}
-
-#expenseList .income-item > strong {
-    text-align: right;
-}
- 
-
-#expenseCategory {
-    display: block;
-    width: 100%;
-    box-sizing: border-box;
-    padding: 22px 28px;
-    min-height: 72px;
-
-    background-color: #252d45;
-    color: #f5f5ff;
-
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 25px;
-
-    font-size: 18px;
-    font-family: inherit;
-
-    appearance: none;
-    -webkit-appearance: none;
-
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-
-    background-repeat: no-repeat;
-    background-position: right 24px center;
-    padding-right: 55px;
-
-    cursor: pointer;
-}
-
-#expenseCategory:focus {
-    outline: none;
-    border-color: #818cf8;
-    box-shadow: 0 0 12px rgba(129, 140, 248, 0.25);
-}
-
-#expenseCategory option {
-    background-color: #252d45;
-    color: white;
 }
