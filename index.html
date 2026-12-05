@@ -49,6 +49,15 @@
             <!-- REGISTER FORM -->
             <form id="registerForm" hidden>
                 <h2>Create Your Account</h2>
+<label for="registerUsername">Username</label>
+<input
+    type="text"
+    id="registerUsername"
+    placeholder="Choose a username"
+    minlength="3"
+    maxlength="20"
+    required
+>
 
                 <label for="registerEmail">Email Address</label>
                 <input
@@ -99,11 +108,25 @@
             <p>Manage your money, manage your future.</p>
 
             <div class="account-bar">
-                <span id="userEmail"></span>
-                <button type="button" id="logoutButton">
-                    Logout
-                </button>
-            </div>
+    <h3 id="usernameDisplay">Welcome!</h3>
+
+    <form id="usernameForm">
+        <input
+            type="text"
+            id="newUsername"
+            placeholder="Enter or change username"
+            minlength="3"
+            maxlength="20"
+            required
+        >
+
+        <button type="submit">Update Username</button>
+    </form>
+
+    <button type="button" id="logoutButton">
+        Logout
+    </button>
+</div>
         </header>
 
         <main class="container">
