@@ -379,3 +379,59 @@ footer p {
         gap: 10px;
     }
 }
+
+
+#expenseList .income-item {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+
+#expenseList .income-item > div {
+    align-items: flex-start;
+    text-align: left;
+}
+
+#expenseList .income-item > strong {
+    text-align: right;
+}
+ 
+
+#expenseCategory {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 22px 28px;
+    min-height: 72px;
+
+    background-color: #252d45;
+    color: #f5f5ff;
+
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 25px;
+
+    font-size: 18px;
+    font-family: inherit;
+
+    appearance: none;
+    -webkit-appearance: none;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+    background-repeat: no-repeat;
+    background-position: right 24px center;
+    padding-right: 55px;
+
+    cursor: pointer;
+}
+
+#expenseCategory:focus {
+    outline: none;
+    border-color: #818cf8;
+    box-shadow: 0 0 12px rgba(129, 140, 248, 0.25);
+}
+
+#expenseCategory option {
+    background-color: #252d45;
+    color: white;
+}
